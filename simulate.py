@@ -33,7 +33,7 @@ DRUM_CMAP = LinearSegmentedColormap.from_list(
     "drum", ["#0b2a6f", "#2563eb", "#60a5fa", "#7d8ea3", "#fbbf24", "#f97316", "#b91c1c"])
 
 
-def parse_args():
+def build_parser():
     p = argparse.ArgumentParser(description="2D damped wave equation on a drum skin")
     p.add_argument("--shape", choices=["circle", "square"], default="circle")
     p.add_argument("--n", type=int, default=161, help="grid points per side")
@@ -52,11 +52,11 @@ def parse_args():
     p.add_argument("--dpi", type=int, default=110)
     p.add_argument("--still", type=float, metavar="T", help="render one frame at time T")
     p.add_argument("--save", help="output .mp4, .gif or (with --still) .png; omit to show a window")
-    return p.parse_args()
+    return p
 
 
-def main():
-    args = parse_args()
+def run(args):
+    """Render according to parsed arguments (also used by the web app)."""
     th = THEMES[args.theme]
     sim = WaveSolver(n=args.n, c=args.c, gamma=args.gamma, shape=args.shape)
     sim.strike(*args.strike, width=args.width)
@@ -162,8 +162,9 @@ def main():
         draw(0)
         out = args.save or "still.png"
         fig.savefig(out, dpi=args.dpi * 1.5, facecolor=th["bg"])
+        plt.close(fig)
         print(f"saved {out}")
-        return
+        return out
 
     anim = FuncAnimation(fig, draw, frames=args.frames, interval=1000 / args.fps, blit=False)
 
@@ -175,10 +176,11 @@ def main():
                                   extra_args=["-crf", "18", "-preset", "veryfast",
                                               "-pix_fmt", "yuv420p"])
         anim.save(args.save, writer=writer, dpi=args.dpi, savefig_kwargs={"facecolor": th["bg"]})
+        plt.close(fig)
         print(f"saved {args.save}")
-    else:
-        plt.show()
+        return args.save
+    plt.show()
 
 
 if __name__ == "__main__":
-    main()
+    run(build_parser().parse_args())

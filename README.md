@@ -6,6 +6,8 @@ A vibrating drum skin, simulated from scratch. The damped 2D wave equation is so
 
 Full-quality video: [`demo.mp4`](demo.mp4)
 
+**Live demo:** https://wave-drum.streamlit.app
+
 ## Rendering
 
 - **Lit surface:** hill-shading from a fixed light source (`matplotlib.colors.LightSource`) so crests and troughs read as real 3D shape.
@@ -69,8 +71,31 @@ pytest                                        # run the checks
 | `--still T` | none | render a single frame at time T |
 | `--save` | none | write `.mp4` (needs ffmpeg), `.gif`, or `.png` with `--still` |
 
+## Web app
+
+`app.py` is a Streamlit app with three tabs:
+
+- **Interactive 3D:** a Plotly surface you can rotate, zoom, play and scrub through. It has the same lighting and woven-grid texture as the HD render.
+- **HD render:** the Matplotlib renderer. It shows a single frame at any time you pick and can make an MP4 video to download.
+- **How it works:** the equations and how the solver is checked.
+
+```bash
+streamlit run app.py
+```
+
+### Deploy (free) on Streamlit Community Cloud
+
+1. Push this folder to a public GitHub repo.
+2. Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub. Click **Create app**, then choose to deploy a public app from GitHub.
+3. Pick the repo, branch `main`, and main file `app.py`. Set a custom URL such as `wave-drum`, then click **Deploy**.
+
+`packages.txt` installs ffmpeg, which the HD video needs. The `Dockerfile` is only needed to run the app in a container yourself, for example on a paid Hugging Face Space.
+
 ## Files
 
+- `app.py`: Streamlit web app (Plotly interactive view + Matplotlib HD render)
+- `packages.txt`: system packages for Streamlit Community Cloud (ffmpeg)
+- `Dockerfile`: optional container build
 - `solver.py`: the `WaveSolver` class (NumPy only, fully vectorised)
 - `simulate.py`: command-line interface and the Matplotlib 3D animation
 - `test_solver.py`: checks against the exact solutions
